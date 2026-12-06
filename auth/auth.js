@@ -1,5 +1,5 @@
 function initAuthModule(ctx = {}) {
-  const GOOGLE_CLIENT_ID = "1079203445399-11rgrf2ckbs73gfn7nb61ohi1vbfd0be.apps.googleusercontent.com";
+  const GOOGLE_CLIENT_ID = ""1079203445399-e89g6svo6f7lq7jr13q3qveu6cnqh38e.apps.googleusercontent.com"";
   const EMAILJS_PUBLIC_KEY = "sGwboPIanul77c7_6";
   const EMAILJS_SERVICE_ID = "service_r89wouk";
   const EMAILJS_TEMPLATE_ID = "template_dk6p24v";
