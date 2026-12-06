@@ -1,0 +1,60 @@
+<aside id="menu-drawer-sidebar" class="menu-drawer-sidebar block-3d collapsed" aria-label="Thực đơn cá nhân hóa">
+  <div class="sidebar-top-head">
+    <span class="sidebar-heading-label">🍽️ Thực đơn &amp; Tối ưu</span>
+    <span id="active-menu-status-badge" class="status-pill-soft">Tiết kiệm tối đa</span>
+  </div>
+
+  <div id="special-situation-alert" class="alert-special hidden"></div>
+
+  <div class="drawer-controls-compact">
+    <div>
+      <label for="craving-dish-input" class="mini-caption">"Hôm nay tôi thèm" / Món muốn ăn</label>
+      <input id="craving-dish-input" type="text" list="dish-suggestions-list" placeholder="VD: Cơm tấm, Ức gà, Phở bò..." />
+      <datalist id="dish-suggestions-list"></datalist>
+    </div>
+
+    <div class="two-col-mini">
+      <div>
+        <label for="quick-budget-input" class="mini-caption">Ngân sách ngày (đ)</label>
+        <input id="quick-budget-input" class="comma-num-input" type="text" inputmode="numeric" autocomplete="off" value="95,000" />
+      </div>
+      <div>
+        <label for="quick-kcal-input" class="mini-caption">Mục tiêu (kcal)</label>
+        <input id="quick-kcal-input" class="comma-num-input" type="text" inputmode="numeric" autocomplete="off" value="1,800" />
+      </div>
+    </div>
+
+    <div class="priority-mini-row">
+      <button type="button" class="priority-chip active" data-priority="max_saving">Tiết kiệm tối đa</button>
+      <button type="button" class="priority-chip" data-priority="taste_first">Ưu tiên khẩu vị</button>
+      <button type="button" class="priority-chip" data-priority="balanced">Ăn uống cân bằng</button>
+      <button type="button" class="priority-chip" data-priority="diverse">Ăn uống đa dạng</button>
+    </div>
+
+    <div class="drawer-action-row">
+      <button type="button" id="generate-menu-now-btn" class="btn-3d btn-secondary-sm full-width">Tối ưu thực đơn</button>
+      <button type="button" id="reoptimize-after-eaten-btn" class="btn-3d btn-ghost">Tối ưu lại bữa còn lại</button>
+    </div>
+
+    <div class="drawer-action-row">
+      <button type="button" id="compare-plans-btn" class="btn-3d btn-ghost full-width">So sánh phương án</button>
+      <button type="button" id="save-favorite-menu-btn" class="btn-3d btn-ghost full-width">Lưu thực đơn ★</button>
+    </div>
+  </div>
+
+  <div id="shared-menu-container"></div>
+
+  <div id="plan-comparison-section" class="comparison-box hidden">
+    <div class="sidebar-top-head">
+      <strong>So sánh phương án</strong>
+      <button type="button" id="close-comparison-btn" class="link-btn">Đóng</button>
+    </div>
+    <div id="plan-comparison-grid" class="comparison-list"></div>
+  </div>
+
+  <div class="side-panel-footer">
+    <span class="mini-caption">Lịch sử trò chuyện</span>
+    <button type="button" id="new-chat-btn" class="btn-3d btn-ghost full-width" style="margin-bottom:6px;">+ Cuộc trò chuyện mới</button>
+    <div id="chat-sessions-list" class="sessions-list"></div>
+  </div>
+</aside>

@@ -1,0 +1,39 @@
+<section id="tab-chatbot" class="workspace-view chat-shell">
+  <div class="chat-hero block-1d">
+    <h2 id="hero-title-text">What would you like to know?</h2>
+    <p class="muted-note">Hỏi dinh dưỡng, chi phí, "Hôm nay tôi thèm...", thay thế món hoặc tối ưu lại thực đơn. Bấm <strong>☰</strong> để mở ngăn thực đơn riêng.</p>
+    <div class="quick-prompts-row">
+      <button type="button" class="quick-prompt-chip" data-prompt="Tối ưu thực đơn hôm nay theo ngân sách">Tối ưu thực đơn</button>
+      <button type="button" class="quick-prompt-chip" data-prompt="Hôm nay tôi thèm cơm tấm">Hôm nay tôi thèm...</button>
+      <button type="button" class="quick-prompt-chip" data-prompt="Thay thế món ăn bữa tối">Thay thế món ăn</button>
+      <button type="button" class="quick-prompt-chip" data-prompt="Tối ưu lại thực đơn bữa còn lại">Tối ưu lại thực đơn</button>
+    </div>
+  </div>
+
+  <div class="chat-stream-spacer">
+    <div id="thinking-indicator" class="thinking-bubble hidden" aria-live="polite">
+      <span class="thinking-dot"></span>
+      <span>AI đang xử lý...</span>
+    </div>
+    <div id="messages-list" class="messages-list"></div>
+  </div>
+
+  <div class="composer-wrap">
+    <div id="dish-autocomplete-box" class="autocomplete-box hidden"></div>
+    <div id="plus-menu" class="plus-menu hidden">
+      <button type="button" id="pick-image-btn" class="plus-menu-item">🖼️ Chọn hình ảnh</button>
+      <button type="button" id="pick-file-btn" class="plus-menu-item">📄 Chọn tệp</button>
+    </div>
+    <input id="image-picker" type="file" accept="image/*" multiple hidden />
+    <input id="file-picker" type="file" multiple hidden />
+    <div id="attachments-preview" class="attachments-preview hidden"></div>
+    <form id="chat-form" class="composer-card block-1d">
+      <div class="composer-row">
+        <button type="button" id="plus-btn" class="btn-1d btn-plus" title="Đính kèm">+</button>
+        <textarea id="prompt-input" rows="1" placeholder="Nhập câu hỏi hoặc tên món ăn (VD: phở bò, ức gà)..."></textarea>
+        <button type="button" id="clear-btn" class="btn-1d btn-ghost">Xóa chat</button>
+        <button type="submit" class="btn-1d btn-send">↑</button>
+      </div>
+    </form>
+  </div>
+</section>

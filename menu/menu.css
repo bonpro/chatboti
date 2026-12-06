@@ -1,0 +1,360 @@
+/* Khung ngăn thực đơn / giao diện thực đơn riêng */
+.menu-drawer-sidebar {
+  width: 350px;
+  max-width: 92vw;
+  min-width: 0;
+  background: #f6fbf8;
+  border: 1.5px solid #cde3d7;
+  border-radius: 22px;
+  padding: 16px;
+  box-shadow: 0 10px 28px rgba(15, 48, 32, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  max-height: calc(100vh - 88px);
+  transition: all 0.22s ease;
+}
+
+.menu-drawer-sidebar.collapsed {
+  width: 0 !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Khi mở sang chế độ Giao diện Thực đơn riêng (full workspace) */
+.workspace-grid.menu-focus-mode {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.workspace-grid.menu-focus-mode > div:last-child {
+  display: none;
+}
+
+.workspace-grid.menu-focus-mode .menu-drawer-sidebar {
+  width: 100% !important;
+  max-width: 980px !important;
+  margin: 0 auto;
+  max-height: none;
+  padding: 20px;
+}
+
+.workspace-grid.menu-focus-mode .meals-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 720px) {
+  .workspace-grid.menu-focus-mode .meals-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.menu-drawer-sidebar *,
+.menu-drawer-sidebar *::before,
+.menu-drawer-sidebar *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+/* Header ngăn thực đơn */
+.sidebar-top-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed #c8dfd2;
+}
+
+.sidebar-heading-label {
+  font-size: 15px;
+  font-weight: 800;
+  color: #133b28;
+}
+
+.status-pill-soft {
+  background: #e1f3e8;
+  color: #165b3b;
+  border: 1px solid #b5dec6;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Khu vực điều khiển */
+.drawer-controls-compact {
+  background: #ffffff;
+  border: 1px solid #d7e9de;
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mini-caption {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #3e5b4c;
+  margin-bottom: 4px;
+}
+
+.drawer-controls-compact input {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 11px;
+  border: 1.5px solid #cde0d5;
+  background: #fafdfb;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #132a1f;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.drawer-controls-compact input:focus {
+  border-color: #1f6f4a;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(31, 111, 74, 0.12);
+}
+
+.two-col-mini {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* 4 chip chế độ ưu tiên */
+.priority-mini-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.priority-mini-row .priority-chip {
+  padding: 7px 10px;
+  border-radius: 11px;
+  border: 1.5px solid #cfe2d7;
+  background: #f4faf6;
+  color: #214635;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: all 0.15s ease;
+}
+
+.priority-mini-row .priority-chip:hover {
+  background: #e5f3ea;
+}
+
+.priority-mini-row .priority-chip.active {
+  background: #1b6342;
+  color: #ffffff;
+  border-color: #1b6342;
+  box-shadow: 0 3px 0 #0e3824;
+}
+
+/* Hàng nút thao tác thẳng hàng, cân đối */
+.drawer-action-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.drawer-action-row .full-width {
+  width: 100%;
+}
+
+.drawer-controls-compact .btn-3d {
+  padding: 8px 10px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.drawer-controls-compact .btn-secondary-sm {
+  background: linear-gradient(135deg, #1d6b47, #134e34);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 3px 0 #0c3322;
+}
+
+.drawer-controls-compact .btn-ghost {
+  background: #ffffff;
+  color: #1b4332;
+  border: 1.5px solid #c9dfd2;
+  box-shadow: 0 2px 0 #dcebe2;
+}
+
+.drawer-controls-compact .btn-ghost:hover {
+  background: #eef7f1;
+}
+
+/* Thẻ tổng quan thực đơn */
+.menu-summary-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f9f4 100%);
+  border: 1.5px solid #c7e0d1;
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.menu-summary-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.menu-summary-top strong {
+  font-size: 14px;
+  color: #123826;
+}
+
+.menu-stats-line {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  color: #244234;
+}
+
+/* Danh sách từng bữa ăn */
+.meals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.meal-item-card {
+  background: #ffffff;
+  border: 1.5px solid #d6e8dd;
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(16, 52, 35, 0.04);
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.meal-item-card:hover {
+  transform: translateY(-1px);
+  border-color: #9ecbb2;
+}
+
+.meal-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.meal-slot-tag {
+  background: #e6f4ec;
+  color: #155738;
+  padding: 3px 9px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.meal-item-head strong {
+  font-size: 13.5px;
+  color: #155738;
+}
+
+.meal-dish-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #11261c;
+  line-height: 1.35;
+}
+
+.meal-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.meal-actions-row .btn-3d {
+  padding: 5px 9px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid #cde0d5;
+  background: #f7fbf9;
+  color: #1d3b2c;
+  cursor: pointer;
+}
+
+.meal-actions-row .fb-btn.active {
+  background: #1b6342;
+  color: #ffffff;
+  border-color: #1b6342;
+}
+
+/* Lịch sử trò chuyện cuối ngăn */
+.side-panel-footer {
+  background: #ffffff;
+  border: 1px solid #d7e9de;
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sessions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.session-item-btn {
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid #dcebe2;
+  background: #f8fcfa;
+  color: #1c3b2c;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.session-item-btn.active {
+  background: #e2f2e8;
+  border-color: #8bc4a5;
+  font-weight: 800;
+}

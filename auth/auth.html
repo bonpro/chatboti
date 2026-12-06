@@ -1,0 +1,64 @@
+<section id="login-screen" class="login-stage">
+  <div class="login-card block-1d">
+    <div class="login-brand-row">
+      <div class="logo-slot">
+        <img src="logo.png" alt="Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
+        <span class="logo-fallback" style="display:none;">NB</span>
+      </div>
+      <span class="badge-1d">NUTRIBUDGET AI</span>
+    </div>
+
+    <h1 id="auth-heading">Đăng nhập hệ thống</h1>
+    <p class="project-tagline">Đề xuất thực đơn cá nhân hóa theo ngân sách, dinh dưỡng và khẩu vị.</p>
+
+    <div id="auth-notice" class="auth-notice hidden"></div>
+
+    <form id="login-form">
+      <div class="field-1d">
+        <label for="login-identifier">Tên người dùng hoặc Gmail</label>
+        <input id="login-identifier" type="text" placeholder="Nhập Gmail hoặc tên tài khoản đã đăng ký" required />
+      </div>
+      <div class="field-1d">
+        <label for="login-password">Mật khẩu</label>
+        <input id="login-password" type="password" placeholder="Nhập mật khẩu" required />
+      </div>
+      <div class="auth-meta-row">
+        <label class="remember-check"><input id="remember-account" type="checkbox" checked /><span>Ghi nhớ tài khoản</span></label>
+        <div class="auth-links-row">
+          <button type="button" id="open-register-btn" class="link-btn">Đăng ký</button>
+          <button type="button" id="open-forgot-btn" class="link-btn">Quên mật khẩu?</button>
+        </div>
+      </div>
+      <button type="submit" class="btn-1d btn-primary">ĐĂNG NHẬP VÀO HỆ THỐNG</button>
+
+      <div class="social-divider"><span>hoặc</span></div>
+      <button type="button" id="google-auth-btn" class="btn-1d btn-google">
+        <svg class="gg-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.76-2.4 3.6v3.05h3.88c2.27-2.09 3.54-5.17 3.54-8.89z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.26v3.14C3.23 21.3 7.28 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.26A11.97 11.97 0 0 0 0 12c0 1.94.46 3.77 1.26 5.38l4.02-3.14z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.28 0 3.23 2.7 1.26 6.62l4.02 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+        </svg>
+        <span>Đăng ký &amp; tiếp tục với Google</span>
+      </button>
+      <button type="button" id="guest-mode-btn" class="btn-1d btn-guest-link">Trải nghiệm nhanh (không cần đăng ký)</button>
+    </form>
+
+    <form id="register-form" class="hidden">
+      <div class="field-1d"><label for="reg-username">Tên người dùng</label><input id="reg-username" type="text" placeholder="Ví dụ: Nhật Bon" required /></div>
+      <div class="field-1d"><label for="reg-gmail">Gmail</label><input id="reg-gmail" type="email" placeholder="tenban@gmail.com" required /></div>
+      <div class="field-1d"><label for="reg-password">Mật khẩu (tối thiểu 4 ký tự)</label><input id="reg-password" type="password" minlength="4" placeholder="Tạo mật khẩu" required /></div>
+      <button type="submit" class="btn-1d btn-primary">ĐĂNG KÝ TÀI KHOẢN</button>
+      <div class="back-login-wrap"><button type="button" id="back-from-reg-btn" class="link-btn">← Quay lại đăng nhập</button></div>
+    </form>
+
+    <form id="forgot-form" class="hidden">
+      <div class="field-1d">
+        <label for="forgot-gmail">Gmail</label>
+        <input id="forgot-gmail" type="email" placeholder="Nhập Gmail của bạn" required />
+      </div>
+      <button type="submit" class="btn-1d btn-primary">GỬI YÊU CẦU KHÔI PHỤC</button>
+      <div class="back-login-wrap"><button type="button" id="back-to-login-btn" class="link-btn">← Quay lại đăng nhập</button></div>
+    </form>
+  </div>
+</section>

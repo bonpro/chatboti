@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NutriBudget AI</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="base.css" />
+  <link rel="stylesheet" href="auth/auth.css" />
+  <link rel="stylesheet" href="header/header.css" />
+  <link rel="stylesheet" href="chatbot/chatbot.css" />
+  <link rel="stylesheet" href="menu/menu.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body>
+  <div id="thinking-indicator" class="thinking-bubble hidden" aria-live="polite">
+  <span class="thinking-dots" aria-hidden="true">
+    <span class="thinking-dot"></span>
+    <span class="thinking-dot"></span>
+    <span class="thinking-dot"></span>
+  </span>
+  <span id="thinking-label">AI đang suy nghĩ...</span>
+</div>
+  <div id="auth-mount">
+    <section id="login-screen" class="login-stage">
+      <div class="login-card block-1d">
+        <div class="login-brand-row">
+          <div class="logo-slot">
+            <img src="logo.png" alt="Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
+            <span class="logo-fallback" style="display:none;">NB</span>
+          </div>
+          <span class="badge-1d">NUTRIBUDGET AI</span>
+        </div>
+        <h1 id="auth-heading">Đăng nhập hệ thống</h1>
+        <p class="project-tagline">Đề xuất thực đơn cá nhân hóa theo ngân sách, dinh dưỡng và khẩu vị.</p>
+        <div id="auth-notice" class="auth-notice hidden"></div>
+        <form id="login-form">
+          <div class="field-1d">
+            <label for="login-identifier">Tên người dùng hoặc Gmail</label>
+            <input id="login-identifier" type="text" placeholder="Nhập Gmail hoặc tên tài khoản đã đăng ký" required />
+          </div>
+          <div class="field-1d">
+            <label for="login-password">Mật khẩu</label>
+            <input id="login-password" type="password" placeholder="Nhập mật khẩu" required />
+          </div>
+          <div class="auth-meta-row">
+            <label class="remember-check"><input id="remember-account" type="checkbox" checked /><span>Ghi nhớ tài khoản</span></label>
+            <div class="auth-links-row">
+              <button type="button" id="open-register-btn" class="link-btn">Đăng ký</button>
+              <button type="button" id="open-forgot-btn" class="link-btn">Quên mật khẩu?</button>
+            </div>
+          </div>
+          <button type="submit" class="btn-1d btn-primary">ĐĂNG NHẬP VÀO HỆ THỐNG</button>
+          <div class="social-divider"><span>hoặc</span></div>
+          <button type="button" id="google-auth-btn" class="btn-1d btn-google">
+            <span>Đăng ký &amp; tiếp tục với Google</span>
+          </button>
+          <button type="button" id="guest-mode-btn" class="btn-1d btn-guest-link">Trải nghiệm nhanh (không cần đăng ký)</button>
+        </form>
+        <form id="register-form" class="hidden">
+          <div class="field-1d"><label for="reg-username">Tên người dùng</label><input id="reg-username" type="text" placeholder="Ví dụ: Nhật Bon" required /></div>
+          <div class="field-1d"><label for="reg-gmail">Gmail</label><input id="reg-gmail" type="email" placeholder="tenban@gmail.com" required /></div>
+          <div class="field-1d"><label for="reg-password">Mật khẩu (tối thiểu 4 ký tự)</label><input id="reg-password" type="password" minlength="4" placeholder="Tạo mật khẩu" required /></div>
+          <button type="submit" class="btn-1d btn-primary">ĐĂNG KÝ TÀI KHOẢN</button>
+          <div class="back-login-wrap"><button type="button" id="back-from-reg-btn" class="link-btn">← Quay lại đăng nhập</button></div>
+        </form>
+        <form id="forgot-form" class="hidden">
+          <div class="field-1d"><label for="forgot-gmail">Gmail</label><input id="forgot-gmail" type="email" placeholder="Nhập Gmail của bạn" required /></div>
+          <button type="submit" class="btn-1d btn-primary">GỬI YÊU CẦU KHÔI PHỤC</button>
+          <div class="back-login-wrap"><button type="button" id="back-to-login-btn" class="link-btn">← Quay lại đăng nhập</button></div>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <div id="chat-screen" class="hidden">
+    <div id="header-mount"></div>
+
+    <div id="workspace-grid" class="workspace-grid sidebar-collapsed">
+      <div id="menu-mount"></div>
+
+      <div style="min-width:0;">
+        <div id="chatbot-mount">
+          <section id="tab-chatbot" class="workspace-view chat-shell">
+            <div class="chat-hero block-1d">
+              <h2 id="hero-title-text">What would you like to know?</h2>
+              <p class="muted-note">Hỏi dinh dưỡng, chi phí, "Hôm nay tôi thèm...", thay thế món hoặc tối ưu lại thực đơn. Bấm <strong>☰</strong> để mở ngăn thực đơn riêng.</p>
+              <div class="quick-prompts-row">
+                <button type="button" class="quick-prompt-chip" data-prompt="Còn dư bao nhiêu tiền và calo hôm nay">Còn dư bao nhiêu tiền &amp; calo</button>
+                <button type="button" class="quick-prompt-chip" data-prompt="Tối ưu tiết kiệm thực đơn hôm nay">Tối ưu tiết kiệm</button>
+                <button type="button" class="quick-prompt-chip" data-prompt="Hôm nay tôi thèm phở bò">Hôm nay tôi thèm phở bò</button>
+                <button type="button" class="quick-prompt-chip" data-prompt="Đổi món bữa tối">Đổi món bữa tối</button>
+              </div>
+            </div>
+
+            <div class="chat-stream-spacer">
+              <div id="thinking-indicator" class="thinking-bubble hidden" aria-live="polite">
+                <span class="thinking-dot"></span>
+                <span>AI đang tính toán...</span>
+              </div>
+              <div id="messages-list" class="messages-list"></div>
+            </div>
+
+            <div class="composer-wrap">
+              <div id="dish-autocomplete-box" class="autocomplete-box hidden"></div>
+              <div id="plus-menu" class="plus-menu hidden">
+                <button type="button" id="pick-image-btn" class="plus-menu-item">🖼️ Chọn hình ảnh</button>
+                <button type="button" id="pick-file-btn" class="plus-menu-item">📄 Chọn tệp</button>
+              </div>
+              <input id="image-picker" type="file" accept="image/*" multiple hidden />
+              <input id="file-picker" type="file" multiple hidden />
+              <div id="attachments-preview" class="attachments-preview hidden"></div>
+              <form id="chat-form" class="composer-card block-1d">
+                <div class="composer-row">
+                  <button type="button" id="plus-btn" class="btn-1d btn-plus" title="Đính kèm">+</button>
+                  <textarea id="prompt-input" rows="1" placeholder="Nhập câu hỏi hoặc tên món ăn (VD: còn dư bao nhiêu tiền, phở bò, ức gà)..."></textarea>
+                  <button type="button" id="clear-btn" class="btn-1d btn-ghost">Xóa chat</button>
+                  <button type="submit" class="btn-1d btn-send">↑</button>
+                </div>
+              </form>
+            </div>
+          </section>
+        </div>
+
+        <section id="tab-dashboard" class="workspace-view feature-view hidden">
+          <div class="panel-card block-1d">
+            <div class="sidebar-top-head">
+              <h3>Dashboard cá nhân</h3>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="priority-chip active dash-period-btn" data-period="day">Hôm nay</button>
+                <button type="button" class="priority-chip dash-period-btn" data-period="week">7 ngày</button>
+                <button type="button" class="priority-chip dash-period-btn" data-period="month">30 ngày</button>
+              </div>
+            </div>
+            <div id="dash-kpis" class="kpi-grid"></div>
+            <div id="dash-macros" class="macro-bar-wrap"></div>
+            <div id="dash-trends" class="muted-note"></div>
+          </div>
+        </section>
+
+        <section id="tab-diary" class="workspace-view feature-view hidden">
+          <div class="panel-card block-1d">
+            <h3>Ghi nhận món đã ăn</h3>
+            <form id="diary-form" class="form-grid-3">
+              <input id="diary-dish-name" type="text" list="dish-suggestions-list" placeholder="Tên món ăn" required />
+              <input id="diary-time" type="datetime-local" required />
+              <input id="diary-servings" type="number" min="0.5" step="0.5" value="1" placeholder="Khẩu phần" required />
+              <input id="diary-cost" type="number" min="0" step="1000" placeholder="Chi phí (đ)" required />
+              <input id="diary-kcal" type="number" min="0" step="10" placeholder="Năng lượng (kcal)" required />
+              <button type="submit" class="btn-3d btn-secondary-sm">Lưu nhật ký</button>
+            </form>
+          </div>
+          <div class="panel-card block-1d">
+            <h3>Lịch sử ăn uống</h3>
+            <div id="diary-list" class="list-stack"></div>
+          </div>
+          <div class="panel-card block-1d">
+            <h3>Lịch sử thực đơn &amp; Thực đơn yêu thích</h3>
+            <div id="menu-history-list" class="list-stack"></div>
+          </div>
+        </section>
+
+        <section id="tab-catalog" class="workspace-view feature-view hidden">
+          <div class="panel-card block-1d">
+            <h3>Tra cứu món ăn</h3>
+            <div class="filter-bar">
+              <input id="cat-search" type="text" placeholder="Tìm món hoặc nguyên liệu..." />
+              <select id="cat-category"><option value="">Tất cả phân loại</option><option value="Cơm">Cơm</option><option value="Bún/Phở/Mì">Bún/Phở/Mì</option><option value="Thịt/Trứng/Đậu">Thịt/Trứng/Đậu</option><option value="Rau/Canh/Phụ">Rau/Canh/Phụ</option></select>
+              <input id="cat-max-price" type="number" min="0" step="5000" placeholder="Giá tối đa (đ)" />
+              <input id="cat-max-kcal" type="number" min="0" step="50" placeholder="Calo tối đa (kcal)" />
+              <select id="cat-spicy"><option value="">Mọi độ cay</option><option value="0">Không cay (0)</option><option value="1">Cay nhẹ (1)</option><option value="2">Cay vừa (2)</option></select>
+            </div>
+            <div id="catalog-grid" class="dish-grid"></div>
+          </div>
+        </section>
+
+        <section id="tab-profile" class="workspace-view feature-view hidden">
+          <div class="panel-card block-1d">
+            <h3>Thiết lập hồ sơ người dùng &amp; khẩu vị</h3>
+            <form id="profile-form" class="form-grid-3">
+              <div><label class="mini-caption">Tuổi</label><input id="pf-age" type="number" min="5" max="110" /></div>
+              <div><label class="mini-caption">Giới tính</label><select id="pf-gender"><option value="Nam">Nam</option><option value="Nữ">Nữ</option><option value="Khác">Khác</option></select></div>
+              <div><label class="mini-caption">Cân nặng (kg)</label><input id="pf-weight" type="number" min="20" max="250" step="0.5" /></div>
+              <div><label class="mini-caption">Chiều cao (cm)</label><input id="pf-height" type="number" min="90" max="230" /></div>
+              <div><label class="mini-caption">Mức độ vận động</label><select id="pf-activity"><option value="Ít vận động">Ít vận động</option><option value="Vận động vừa">Vận động vừa</option><option value="Vận động cao">Vận động cao</option></select></div>
+              <div><label class="mini-caption">Mục tiêu cân nặng</label><select id="pf-goal"><option value="maintain">Duy trì cân nặng</option><option value="lose">Giảm cân</option><option value="gain">Tăng cân</option></select></div>
+              <div><label class="mini-caption">Năng lượng mục tiêu (kcal)</label><input id="pf-kcal" type="number" min="800" step="50" /></div>
+              <div><label class="mini-caption">Ngân sách mỗi ngày (đ)</label><input id="pf-budget" type="number" min="10000" step="5000" /></div>
+              <div><label class="mini-caption">Dị ứng thực phẩm</label><input id="pf-allergies" type="text" placeholder="VD: hải sản, đậu phộng" /></div>
+              <div><label class="mini-caption">Món &amp; nguyên liệu không thích</label><input id="pf-dislikes" type="text" placeholder="VD: hành tây, mướp đắng" /></div>
+              <div><label class="mini-caption">Thiết lập khẩu vị nhanh</label><input id="pf-taste-quick" type="text" placeholder="VD: thanh đạm, đậm đà" /></div>
+              <div><label class="mini-caption">Mức độ ăn cay</label><select id="pf-spicy"><option value="0">Không cay</option><option value="1">Cay nhẹ</option><option value="2">Cay vừa</option><option value="3">Cay nhiều</option></select></div>
+              <div><label class="mini-caption">Chế độ ăn đặc biệt</label><select id="pf-diet"><option value="Bình thường">Bình thường</option><option value="Eat clean">Eat clean</option><option value="Ít tinh bột">Ít tinh bột</option><option value="Chay">Chay</option></select></div>
+              <div style="display:flex;align-items:flex-end;"><button type="submit" class="btn-1d btn-primary">Lưu hồ sơ</button></div>
+              <div style="display:flex;align-items:flex-end;"><button type="button" id="delete-account-btn" class="btn-1d btn-ghost" style="color:#b91c1c;border-color:#fca5a5;">Xóa tài khoản</button></div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="auth/auth.js"></script>
+  <script src="header/header.js"></script>
+  <script src="menu/menu.js"></script>
+  <script src="chatbot/chatbot.js"></script>
+  <script>
+    (async function initWorkspace() {
+      const USERS_KEY = "nutribudget_users_v1";
+      const REMEMBER_KEY = "nutribudget_remembered_v1";
+
+      const MOCK_DISHES = [
+        { id: "m1", slot: "Bữa sáng", category: "Bún/Phở/Mì", name: "Bánh mì trứng ốp la", price: 20000, servings: 1, kcal: 370, protein: 16, carbs: 42, lipid: 14, spicy: 0, allergens: ["trứng"], ingredients: ["bánh mì", "trứng gà", "dưa leo"], micronutrients: "Sắt 2.4mg, B12", sourceNutri: "IDD Mock", sourcePrice: "12/2026" },
+        { id: "m2", slot: "Bữa sáng", category: "Bún/Phở/Mì", name: "Xôi mặn chả lụa", price: 18000, servings: 1, kcal: 410, protein: 14, carbs: 64, lipid: 11, spicy: 1, allergens: [], ingredients: ["nếp", "chả lụa", "chà bông"], micronutrients: "B1, Năng lượng nhanh", sourceNutri: "IDD Mock", sourcePrice: "12/2026" },
+        { id: "m3", slot: "Bữa sáng", category: "Thịt/Trứng/Đậu", name: "Trứng cuộn rau củ & bánh mì đen", price: 24000, servings: 1, kcal: 315, protein: 19, carbs: 28, lipid: 13, spicy: 0, allergens: ["trứng"], ingredients: ["trứng gà", "cà rốt", "bánh mì đen"], micronutrients: "Vitamin A, Chất xơ", sourceNutri: "USDA Mock", sourcePrice: "12/2026" },
+        { id: "m4", slot: "Bữa trưa", category: "Cơm", name: "Cơm tấm sườn non", price: 38000, servings: 1, kcal: 540, protein: 28, carbs: 62, lipid: 18, spicy: 1, allergens: [], ingredients: ["gạo tấm", "sườn heo", "đồ chua"], micronutrients: "Kẽm 3.1mg, B3", sourceNutri: "IDD Mock", sourcePrice: "12/2026" },
+        { id: "m5", slot: "Bữa trưa", category: "Bún/Phở/Mì", name: "Phở bò nạm", price: 42000, servings: 1, kcal: 490, protein: 29, carbs: 58, lipid: 15, spicy: 1, allergens: [], ingredients: ["bánh phở", "thịt bò", "hành lá"], micronutrients: "Sắt 3.5mg, B12", sourceNutri: "IDD Mock", sourcePrice: "12/2026" },
+        { id: "m6", slot: "Bữa trưa", category: "Cơm", name: "Cơm gà xé & canh cải", price: 35000, servings: 1, kcal: 485, protein: 32, carbs: 56, lipid: 13, spicy: 0, allergens: [], ingredients: ["gạo", "thịt gà", "cải xanh"], micronutrients: "Protein nạc, Vit K", sourceNutri: "IDD Mock", sourcePrice: "12/2026" },
+        { id: "m7", slot: "Bữa trưa", category: "Thịt/Trứng/Đậu", name: "Bún chả giò chay & đậu hũ", price: 28000, servings: 1, kcal: 430, protein: 17, carbs: 57, lipid: 14, spicy: 1, allergens: ["đậu nành"], ingredients: ["bún", "đậu hũ", "chả giò chay"], micronutrients: "Mangan, Folate", sourceNutri: "IDD Mock", sourcePrice: "12/2026" },
+        { id: "m8", slot: "Bữa tối", category: "Thịt/Trứng/Đậu", name: "Ức gà áp chảo & bông cải", price: 34000, servings: 1, kcal: 365, protein: 38, carbs: 18, lipid: 14, spicy: 1, allergens: [], ingredients: ["ức gà", "bông cải xanh"], micronutrients: "Vitamin C 64mg, Kali", sourceNutri: "USDA Mock", sourcePrice: "12/2026" },
+        { id: "m9", slot: "Bữa tối", category: "Rau/Canh/Phụ", name: "Đậu phụ hấp & canh rau ngót", price: 24000, servings: 1, kcal: 305, protein: 22, carbs: 17, lipid: 15, spicy: 0, allergens: ["đậu nành"], ingredients: ["đậu phụ", "rau ngót"], micronutrients: "Canxi 210mg, Vit K", sourceNutri: "IDD Mock", sourcePrice: "12/2026" },
+        { id: "m10", slot: "Bữa tối", category: "Thịt/Trứng/Đậu", name: "Cá diêu hồng kho tộ & rau luộc", price: 32000, servings: 1, kcal: 390, protein: 31, carbs: 22, lipid: 18, spicy: 2, allergens: ["cá"], ingredients: ["cá diêu hồng", "rau muống"], micronutrients: "Omega-3, Phốt pho", sourceNutri: "IDD Mock", sourcePrice: "12/2026" },
+        { id: "m11", slot: "Bữa phụ", category: "Rau/Canh/Phụ", name: "Sữa chua & chuối", price: 15000, servings: 1, kcal: 195, protein: 7, carbs: 31, lipid: 4.5, spicy: 0, allergens: ["sữa"], ingredients: ["sữa chua", "chuối"], micronutrients: "Canxi 180mg, Kali", sourceNutri: "IDD Mock", sourcePrice: "12/2026" },
+        { id: "m12", slot: "Bữa phụ", category: "Rau/Canh/Phụ", name: "Táo xanh & hạt điều rang", price: 18000, servings: 1, kcal: 210, protein: 5, carbs: 25, lipid: 10, spicy: 0, allergens: ["hạt điều"], ingredients: ["táo", "hạt điều"], micronutrients: "Chất xơ, Magie", sourceNutri: "USDA Mock", sourcePrice: "12/2026" },
+        { id: "m13", slot: "Bữa phụ", category: "Rau/Canh/Phụ", name: "Sữa đậu nành ít đường", price: 12000, servings: 1, kcal: 130, protein: 8, carbs: 11, lipid: 5, spicy: 0, allergens: ["đậu nành"], ingredients: ["đậu nành"], micronutrients: "Isoflavone, Canxi", sourceNutri: "IDD Mock", sourcePrice: "12/2026" }
+      ];
+
+      async function injectPartial(url, targetId) {
+        const el = document.getElementById(targetId);
+        if (!el) return;
+        try {
+          const res = await fetch(url);
+          if (res.ok) el.innerHTML = await res.text();
+        } catch {}
+      }
+
+      await Promise.all([
+        injectPartial("auth/auth.html", "auth-mount"),
+        injectPartial("header/header.html", "header-mount"),
+        injectPartial("menu/menu.html", "menu-mount"),
+        injectPartial("chatbot/chatbot.html", "chatbot-mount"),
+      ]);
+
+      let activeAccountKey = "guest_demo";
+      let userData = null;
+
+      function formatVnd(n) { return `${Number(n || 0).toLocaleString("en-US")}đ`; }
+      function escapeHtml(s) { return String(s || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;"); }
+      function makeInitials(name) { const p = String(name || "U").trim().split(/\s+/); return p.length >= 2 ? (p[0][0] + p[p.length - 1][0]).toUpperCase() : String(name || "U").slice(0, 2).toUpperCase(); }
+      function getSavedUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY) || "[]"); } catch { return []; } }
+      function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+
+      function defaultAccountData(label) {
+        const todayStr = new Date().toISOString().slice(0, 16);
+        return {
+          label,
+          profile: {
+            age: 21, gender: "Nam", weight: 65, height: 170, activity: "Vận động vừa",
+            goal: "maintain", targetKcal: 1800, dailyBudget: 100000, allergies: "",
+            dislikes: "", tasteQuick: "đậm đà vừa phải", spicy: 1, diet: "Bình thường", priority: "balanced"
+          },
+          sessions: [
+            {
+              id: "s1",
+              title: "Test bộ não tính toán",
+              messages: [
+                {
+                  role: "bot",
+                  text: "Đã nạp data giả lập (13 món ăn + nhật ký mẫu). Thử hỏi: \"còn dư bao nhiêu tiền và calo\", \"hôm nay tôi thèm phở bò\", \"tối ưu tiết kiệm\", hoặc \"đổi món bữa tối\"."
+                }
+              ]
+            }
+          ],
+          activeSessionId: "s1",
+          currentMenu: null,
+          feedbackMap: { m4: "like", m8: "like" },
+          diary: [
+            { id: "dl_demo_1", name: "Bánh mì trứng ốp la", time: todayStr, servings: 1, cost: 20000, kcal: 370, protein: 16, carbs: 42, lipid: 14 },
+            { id: "dl_demo_2", name: "Cơm gà xé & canh cải", time: todayStr, servings: 1, cost: 35000, kcal: 485, protein: 32, carbs: 56, lipid: 13 }
+          ],
+          savedMenus: [
+            { id: "mh_demo_1", time: "Hôm nay, 07:30", label: "Ăn uống cân bằng", totalCost: 97000, totalKcal: 1460, favorite: true }
+          ]
+        };
+      }
+
+      function loadAccountData(key, label) {
+        try {
+          const raw = localStorage.getItem(`nutribudget_acc_${key}`);
+          if (raw) return { ...defaultAccountData(label), ...JSON.parse(raw), label };
+        } catch {}
+        return defaultAccountData(label);
+      }
+
+      function persistAccountData() {
+        if (!activeAccountKey || !userData) return;
+        localStorage.setItem(`nutribudget_acc_${activeAccountKey}`, JSON.stringify(userData));
+      }
+
+      function computeMetrics() {
+        const budget = Number(userData?.profile?.dailyBudget || 100000);
+        const targetKcal = Number(userData?.profile?.targetKcal || 1800);
+        const diary = userData?.diary || [];
+        const spent = diary.reduce((s, r) => s + Number(r.cost || 0) * Number(r.servings || 1), 0);
+        const kcalActual = diary.reduce((s, r) => s + Number(r.kcal || 0) * Number(r.servings || 1), 0);
+        const protein = diary.reduce((s, r) => s + Number(r.protein || 0) * Number(r.servings || 1), 0);
+        const carbs = diary.reduce((s, r) => s + Number(r.carbs || 0) * Number(r.servings || 1), 0);
+        const lipid = diary.reduce((s, r) => s + Number(r.lipid || 0) * Number(r.servings || 1), 0);
+        return { budget, spent, remainingBudget: budget - spent, targetKcal, kcalActual, remainingKcal: targetKcal - kcalActual, protein, carbs, lipid };
+      }
+
+      function isDishAllowed(dish) {
+        const p = userData.profile;
+        const allergies = (p.allergies || "").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
+        const dislikes = (p.dislikes || "").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
+        const maxSpicy = Number(p.spicy ?? 3);
+        if (Number(dish.spicy) > maxSpicy) return false;
+        const hay = `${dish.name} ${(dish.allergens || []).join(" ")} ${(dish.ingredients || []).join(" ")}`.toLowerCase();
+        if (allergies.some((a) => hay.includes(a))) return false;
+        if (dislikes.some((d) => hay.includes(d))) return false;
+        if (userData.feedbackMap[dish.id] === "dislike") return false;
+        return true;
+      }
+
+      function scoreDish(dish, priority, budgetPerMeal, kcalPerMeal) {
+        const price = Number(dish.price || 0);
+        const kcal = Number(dish.kcal || 0);
+        let score = userData.feedbackMap[dish.id] === "like" ? 25 : 0;
+        if (priority === "max_saving") score += Math.max(0, 60 - price / 1000);
+        else if (priority === "taste_first") score += (userData.feedbackMap[dish.id] === "like" ? 50 : 15) - Math.abs(price - budgetPerMeal) / 2500;
+        else if (priority === "diverse") score += (dish.protein || 0) * 0.8 + (dish.id.charCodeAt(dish.id.length - 1) % 15);
+        else {
+          const kcalDiff = Math.abs(kcal - kcalPerMeal) / 30;
+          const overBudgetPenalty = price > budgetPerMeal * 1.25 ? (price - budgetPerMeal) / 1000 : 0;
+          score += 50 - kcalDiff - overBudgetPenalty + (dish.protein || 0) * 0.4;
+        }
+        return score;
+      }
+
+      function buildMenuPlan({ priority = "balanced", budget = 100000, targetKcal = 1800, craving = "" }) {
+        const labels = { max_saving: "Tiết kiệm tối đa", taste_first: "Ưu tiên khẩu vị", balanced: "Ăn uống cân bằng", diverse: "Ăn uống đa dạng" };
+        const slots = ["Bữa sáng", "Bữa trưa", "Bữa tối", "Bữa phụ"];
+        const allowed = MOCK_DISHES.filter(isDishAllowed);
+        const poolAll = allowed.length >= 4 ? allowed : MOCK_DISHES;
+        const budgetPerMeal = budget / slots.length;
+        const kcalPerMeal = targetKcal / slots.length;
+        let specialMsg = "";
+        let matchedCravingDish = null;
+
+        if (craving) {
+          const q = craving.toLowerCase().trim();
+          const foundAny = MOCK_DISHES.find((d) => d.name.toLowerCase().includes(q) || d.ingredients.some((i) => i.toLowerCase().includes(q)));
+          if (!foundAny) specialMsg = `Chưa có món "${craving}" trong data — AI đã chọn món thay thế hợp ngân sách & dinh dưỡng.`;
+          else if (!isDishAllowed(foundAny)) specialMsg = `"${foundAny.name}" không khớp cấu hình dị ứng/món ghét/độ cay — AI đã đổi món an toàn hơn.`;
+          else matchedCravingDish = foundAny;
+        }
+
+        const meals = slots.map((slot) => {
+          const slotPool = poolAll.filter((d) => d.slot === slot);
+          const list = slotPool.length ? slotPool : poolAll;
+          if (matchedCravingDish && matchedCravingDish.slot === slot) return { ...matchedCravingDish, dishId: matchedCravingDish.id, slot };
+          const ranked = list.slice().sort((a, b) => scoreDish(b, priority, budgetPerMeal, kcalPerMeal) - scoreDish(a, priority, budgetPerMeal, kcalPerMeal));
+          const pick = ranked[0] || list[0];
+          return { ...pick, dishId: pick.id, slot };
+        });
+
+        const totalCost = meals.reduce((s, m) => s + Number(m.price || 0) * Number(m.servings || 1), 0);
+        const totalKcal = meals.reduce((s, m) => s + Number(m.kcal || 0) * Number(m.servings || 1), 0);
+        const totalProtein = meals.reduce((s, m) => s + Number(m.protein || 0) * Number(m.servings || 1), 0);
+        const diffBudget = budget - totalCost;
+        const diffKcal = totalKcal - targetKcal;
+
+        return {
+          priority, label: labels[priority] || priority, budget, targetKcal, totalCost, totalKcal, totalProtein, meals,
+          reason: `Chế độ ${labels[priority] || priority} • Tổng ${formatVnd(totalCost)} (${diffBudget >= 0 ? `dư ${formatVnd(diffBudget)}` : `vượt ${formatVnd(Math.abs(diffBudget))}`}) • ${totalKcal} kcal (lệch ${diffKcal >= 0 ? "+" : ""}${diffKcal} kcal) • ${totalProtein}g đạm.`,
+          specialMsg
+        };
+      }
+
+      function generateSmartBotReply(rawText) {
+        const text = String(rawText || "").trim();
+        const lower = text.toLowerCase();
+        const m = computeMetrics();
+        const params = menuCtrl.getParams
+          ? menuCtrl.getParams()
+          : { priority: userData.profile.priority, budget: m.budget, targetKcal: m.targetKcal, craving: "" };
+
+        if (lower.includes("dư") || lower.includes("còn lại") || lower.includes("ngân sách") || lower.includes("bao nhiêu tiền") || lower.includes("tính")) {
+          const menuLine = userData.currentMenu ? `\n• Thực đơn đề xuất: ${formatVnd(userData.currentMenu.totalCost)} / ${userData.currentMenu.totalKcal} kcal.` : "";
+          return [
+            `📊 Kết quả tính toán hôm nay:`,
+            `• Ngân sách: ${formatVnd(m.budget)} | Đã ăn: ${formatVnd(m.spent)} → ${m.remainingBudget >= 0 ? `Còn dư ${formatVnd(m.remainingBudget)}` : `Vượt ${formatVnd(Math.abs(m.remainingBudget))}`}.`,
+            `• Năng lượng: ${m.kcalActual} / ${m.targetKcal} kcal → ${m.remainingKcal >= 0 ? `Còn thiếu ${m.remainingKcal} kcal` : `Vượt ${Math.abs(m.remainingKcal)} kcal`}.`,
+            `• Macro đã nạp: ${m.protein}g đạm • ${m.carbs}g tinh bột • ${m.lipid}g béo.${menuLine}`
+          ].join("\n");
+        }
+
+        if (lower.includes("thèm")) {
+          const dishQuery = lower.replace(/.*thèm\s*/i, "").trim();
+          const cInput = document.getElementById("craving-dish-input");
+          if (cInput) cInput.value = dishQuery;
+          userData.currentMenu = buildMenuPlan({ ...params, craving: dishQuery });
+          menuCtrl.showSituation?.(userData.currentMenu.specialMsg);
+          menuCtrl.renderMenu?.(userData.currentMenu, userData.feedbackMap);
+          return `🍽️ Đã cập nhật thực đơn ưu tiên "${dishQuery || "món bạn thèm"}": tổng ${formatVnd(userData.currentMenu.totalCost)} (${userData.currentMenu.totalKcal} kcal, ${userData.currentMenu.totalProtein}g đạm).`;
+        }
+
+        if (lower.includes("đổi món") || lower.includes("thay thế")) {
+          const slot = lower.includes("sáng") ? "Bữa sáng" : lower.includes("trưa") ? "Bữa trưa" : lower.includes("phụ") ? "Bữa phụ" : "Bữa tối";
+          if (!userData.currentMenu) userData.currentMenu = buildMenuPlan(params);
+          const idx = userData.currentMenu.meals.findIndex((x) => x.slot === slot);
+          if (idx >= 0) {
+            const cur = userData.currentMenu.meals[idx];
+            const alt = MOCK_DISHES.find((d) => d.slot === slot && d.id !== cur.dishId && isDishAllowed(d)) || MOCK_DISHES.find((d) => d.slot === slot && d.id !== cur.dishId) || cur;
+            userData.currentMenu.meals[idx] = { ...alt, dishId: alt.id, slot };
+            userData.currentMenu.totalCost = userData.currentMenu.meals.reduce((s, x) => s + x.price * x.servings, 0);
+            userData.currentMenu.totalKcal = userData.currentMenu.meals.reduce((s, x) => s + x.kcal * x.servings, 0);
+            userData.currentMenu.totalProtein = userData.currentMenu.meals.reduce((s, x) => s + x.protein * x.servings, 0);
+            menuCtrl.renderMenu?.(userData.currentMenu, userData.feedbackMap);
+            return `🔄 Đã đổi ${slot} từ "${cur.name}" sang "${alt.name}" (${formatVnd(alt.price)}, ${alt.kcal} kcal). Tổng mới: ${formatVnd(userData.currentMenu.totalCost)} / ${userData.currentMenu.totalKcal} kcal.`;
+          }
+        }
+
+        let nextPriority = params.priority;
+        if (lower.includes("tiết kiệm") || lower.includes("rẻ")) nextPriority = "max_saving";
+        else if (lower.includes("cân bằng")) nextPriority = "balanced";
+        else if (lower.includes("đa dạng")) nextPriority = "diverse";
+        else if (lower.includes("khẩu vị")) nextPriority = "taste_first";
+
+        userData.currentMenu = buildMenuPlan({ ...params, priority: nextPriority });
+        menuCtrl.showSituation?.(userData.currentMenu.specialMsg);
+        menuCtrl.renderMenu?.(userData.currentMenu, userData.feedbackMap);
+        const topMealsText = userData.currentMenu.meals.map((x) => `• ${x.slot}: ${x.name} (${formatVnd(x.price)} • ${x.kcal} kcal)`).join("\n");
+        return `✅ Thực đơn (${userData.currentMenu.label}):\n${topMealsText}\n→ Tổng: ${formatVnd(userData.currentMenu.totalCost)} / ${formatVnd(userData.currentMenu.budget)} • ${userData.currentMenu.totalKcal} kcal • ${userData.currentMenu.totalProtein}g đạm.`;
+      }
+
+      const headerCtrl = typeof initHeaderModule === "function" ? initHeaderModule({
+        onSelectTab(tabName) {
+          document.querySelectorAll(".workspace-view").forEach((sec) => sec.classList.toggle("hidden", sec.id !== `tab-${tabName}`));
+          if (tabName === "dashboard") renderDashboard("day");
+          if (tabName === "diary") renderDiary();
+          if (tabName === "catalog") renderCatalog();
+          if (tabName === "profile") fillProfileForm();
+        },
+        onLogout() {
+          persistAccountData();
+          document.getElementById("chat-screen")?.classList.add("hidden");
+          document.getElementById("login-screen")?.classList.remove("hidden");
+        },
+      }) : { setDrawerOpen() {} };
+
+      const menuCtrl = typeof initMenuModule === "function" ? initMenuModule({
+        formatVnd, escapeHtml, buildMenuPlan,
+        onOptimize(params) {
+          userData.profile.dailyBudget = params.budget;
+          userData.profile.targetKcal = params.targetKcal;
+          userData.profile.priority = params.priority;
+          userData.currentMenu = buildMenuPlan(params);
+          menuCtrl.showSituation?.(userData.currentMenu.specialMsg);
+          menuCtrl.renderMenu?.(userData.currentMenu, userData.feedbackMap);
+          persistAccountData();
+        },
+        onReoptimizeAfterEaten(params) {
+          const m = computeMetrics();
+          const remBudget = Math.max(15000, m.remainingBudget > 0 ? m.remainingBudget : params.budget);
+          const remKcal = Math.max(400, m.remainingKcal > 0 ? m.remainingKcal : params.targetKcal);
+          userData.currentMenu = buildMenuPlan({ ...params, budget: remBudget, targetKcal: remKcal });
+          menuCtrl.showSituation?.(`Đã tối ưu lại theo phần còn lại: ${formatVnd(remBudget)} và ${remKcal} kcal.`);
+          menuCtrl.renderMenu?.(userData.currentMenu, userData.feedbackMap);
+          persistAccountData();
+        },
+        onSwapMeal(slotName) {
+          if (!userData.currentMenu) return;
+          const idx = userData.currentMenu.meals.findIndex((m) => m.slot === slotName);
+          if (idx < 0) return;
+          const cur = userData.currentMenu.meals[idx];
+          const alt = MOCK_DISHES.find((d) => d.slot === slotName && d.id !== cur.dishId && isDishAllowed(d)) || MOCK_DISHES.find((d) => d.slot === slotName && d.id !== cur.dishId) || cur;
+          userData.currentMenu.meals[idx] = { ...alt, dishId: alt.id, slot: slotName };
+          userData.currentMenu.totalCost = userData.currentMenu.meals.reduce((s, m) => s + m.price * m.servings, 0);
+          userData.currentMenu.totalKcal = userData.currentMenu.meals.reduce((s, m) => s + m.kcal * m.servings, 0);
+          userData.currentMenu.totalProtein = userData.currentMenu.meals.reduce((s, m) => s + m.protein * m.servings, 0);
+          menuCtrl.renderMenu?.(userData.currentMenu, userData.feedbackMap);
+          persistAccountData();
+        },
+        onQuickFeedback(dishId, fb) {
+          userData.feedbackMap[dishId] = userData.feedbackMap[dishId] === fb ? "" : fb;
+          if (userData.feedbackMap[dishId] === "eaten") {
+            const dish = MOCK_DISHES.find((d) => d.id === dishId);
+            if (dish) userData.diary.unshift({ id: "dl_" + Date.now(), name: dish.name, time: new Date().toISOString().slice(0, 16), servings: 1, cost: dish.price, kcal: dish.kcal, protein: dish.protein, carbs: dish.carbs, lipid: dish.lipid });
+          }
+          menuCtrl.renderMenu?.(userData.currentMenu, userData.feedbackMap);
+          persistAccountData();
+        },
+        onSelectPlan(plan) {
+          userData.currentMenu = plan;
+          userData.savedMenus.unshift({ id: "mh_" + Date.now(), time: new Date().toLocaleString("vi-VN"), label: plan.label, totalCost: plan.totalCost, totalKcal: plan.totalKcal, favorite: false });
+          menuCtrl.renderMenu?.(userData.currentMenu, userData.feedbackMap);
+          persistAccountData();
+        },
+        onSaveFavoriteMenu() {
+          if (!userData.currentMenu) return;
+          userData.savedMenus.unshift({ id: "mh_" + Date.now(), time: new Date().toLocaleString("vi-VN"), label: userData.currentMenu.label, totalCost: userData.currentMenu.totalCost, totalKcal: userData.currentMenu.totalKcal, favorite: true });
+          menuCtrl.showSituation?.("Đã lưu vào thực đơn yêu thích.");
+          renderDiary();
+          persistAccountData();
+        },
+        onNewSession() {
+          const id = "s_" + Date.now();
+          userData.sessions.unshift({ id, title: `Cuộc trò chuyện #${userData.sessions.length + 1}`, messages: [] });
+          userData.activeSessionId = id;
+          menuCtrl.renderSessions?.(userData.sessions, userData.activeSessionId);
+          renderMessages();
+          headerCtrl.setDrawerOpen(false);
+          persistAccountData();
+        },
+        onSelectSession(id) {
+          userData.activeSessionId = id;
+          menuCtrl.renderSessions?.(userData.sessions, userData.activeSessionId);
+          renderMessages();
+          headerCtrl.setDrawerOpen(false);
+          persistAccountData();
+        },
+      }) : {};
+
+      function getActiveSession() {
+        return userData.sessions.find((s) => s.id === userData.activeSessionId) || userData.sessions[0];
+      }
+
+      function renderMessages() {
+        const list = document.getElementById("messages-list");
+        if (!list) return;
+        const sess = getActiveSession();
+        list.innerHTML = "";
+        (sess?.messages || []).forEach((m, idx) => {
+          const div = document.createElement("div");
+          div.className = `msg-bubble ${m.role}`;
+          const body = document.createElement("div");
+          body.textContent = m.text || "";
+          div.appendChild(body);
+          if (m.role === "bot") {
+            const tools = document.createElement("div");
+            tools.className = "msg-tools";
+            const copyBtn = document.createElement("button");
+            copyBtn.type = "button"; copyBtn.className = "btn-3d btn-ghost"; copyBtn.textContent = "Sao chép";
+            copyBtn.addEventListener("click", () => navigator.clipboard?.writeText(m.text || ""));
+            const retryBtn = document.createElement("button");
+            retryBtn.type = "button"; retryBtn.className = "btn-3d btn-ghost"; retryBtn.textContent = "Thử lại";
+            retryBtn.addEventListener("click", () => {
+              const prevUser = sess.messages.slice(0, idx).reverse().find((x) => x.role === "user");
+              if (prevUser) handleSendMessage(prevUser.text, prevUser.attachments || []);
+            });
+            tools.append(copyBtn, retryBtn);
+            div.appendChild(tools);
+          }
+          list.appendChild(div);
+        });
+        list.scrollTop = list.scrollHeight;
+      }
+
+      function handleSendMessage(text, files = []) {
+        const sess = getActiveSession();
+        if (!sess) return;
+        if (sess.messages.length === 0 && text) sess.title = text.slice(0, 26);
+        const fileNote = files.length ? ` [Tệp: ${files.map((f) => f.name).join(", ")}]` : "";
+        sess.messages.push({ role: "user", text: `${text}${fileNote}`.trim(), attachments: files });
+        renderMessages();
+        const thinking = document.getElementById("thinking-indicator");
+        thinking?.classList.remove("hidden");
+
+        setTimeout(() => {
+          thinking?.classList.add("hidden");
+          const reply = generateSmartBotReply(text);
+          sess.messages.push({ role: "bot", text: reply });
+          menuCtrl.renderSessions?.(userData.sessions, userData.activeSessionId);
+          renderMessages();
+          persistAccountData();
+        }, 200);
+      }
+
+      if (typeof initChatbotModule === "function") {
+        initChatbotModule({
+          getDishes: () => MOCK_DISHES,
+          formatVnd, escapeHtml,
+          onSendMessage: handleSendMessage,
+          onClearChat() {
+            const sess = getActiveSession();
+            if (sess) { sess.messages = []; renderMessages(); persistAccountData(); }
+          },
+        });
+      }
+
+      function renderDashboard(period = "day") {
+        const mult = period === "week" ? 7 : period === "month" ? 30 : 1;
+        const m = computeMetrics();
+        const budgetTotal = m.budget * mult;
+        const planKcalTotal = (userData.currentMenu?.totalKcal || m.targetKcal) * mult;
+
+        document.getElementById("dash-kpis").innerHTML = `
+          <div class="kpi-box"><div class="muted-note">Ngân sách (${period})</div><div class="kpi-val">${formatVnd(budgetTotal)}</div></div>
+          <div class="kpi-box"><div class="muted-note">Đã chi</div><div class="kpi-val">${formatVnd(m.spent)}</div></div>
+          <div class="kpi-box"><div class="muted-note">Còn lại</div><div class="kpi-val">${formatVnd(budgetTotal - m.spent)}</div></div>
+          <div class="kpi-box"><div class="muted-note">Kcal thực tế / Dự kiến</div><div class="kpi-val">${m.kcalActual} / ${planKcalTotal}</div></div>
+        `;
+        const pPct = Math.min(100, Math.round((m.protein / 120) * 100));
+        const cPct = Math.min(100, Math.round((m.carbs / 220) * 100));
+        const lPct = Math.min(100, Math.round((m.lipid / 70) * 100));
+        document.getElementById("dash-macros").innerHTML = `
+          <div>Protein thực tế: ${m.protein}g (${pPct}%)<div class="macro-bar-track"><div class="macro-bar-fill" style="width:${pPct}%"></div></div></div>
+          <div>Carbohydrate thực tế: ${m.carbs}g (${cPct}%)<div class="macro-bar-track"><div class="macro-bar-fill" style="width:${cPct}%"></div></div></div>
+          <div>Lipid thực tế: ${m.lipid}g (${lPct}%)<div class="macro-bar-track"><div class="macro-bar-fill" style="width:${lPct}%"></div></div></div>
+        `;
+        const likedCount = Object.values(userData.feedbackMap).filter((v) => v === "like").length;
+        document.getElementById("dash-trends").textContent =
+          `Tiến độ: ${userData.diary.length} món đã ghi nhận • Xu hướng khẩu vị: ${likedCount} món Thích • Ưu tiên: ${userData.profile.priority}.`;
+      }
+
+      document.querySelectorAll(".dash-period-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll(".dash-period-btn").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          renderDashboard(b.dataset.period);
+        });
+      });
+
+      function renderDiary() {
+        const dList = document.getElementById("diary-list");
+        dList.innerHTML = userData.diary.length ? userData.diary.map((r) => `
+          <div class="record-row">
+            <div><strong>${escapeHtml(r.name)}</strong> • ${r.servings} khẩu phần • ${escapeHtml(r.time || "")}</div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span>${formatVnd(Number(r.cost || 0) * Number(r.servings || 1))} • ${Number(r.kcal || 0) * Number(r.servings || 1)} kcal</span>
+              <button type="button" class="btn-3d btn-ghost edit-diary-btn" data-id="${r.id}">Sửa</button>
+              <button type="button" class="btn-3d btn-ghost del-diary-btn" data-id="${r.id}">Xóa</button>
+            </div>
+          </div>
+        `).join("") : `<div class="muted-note">Chưa có món nào trong nhật ký.</div>`;
+
+        dList.querySelectorAll(".del-diary-btn").forEach((b) => b.addEventListener("click", () => {
+          userData.diary = userData.diary.filter((x) => x.id !== b.dataset.id);
+          renderDiary(); persistAccountData();
+        }));
+        dList.querySelectorAll(".edit-diary-btn").forEach((b) => b.addEventListener("click", () => {
+          const item = userData.diary.find((x) => x.id === b.dataset.id);
+          if (!item) return;
+          item.cost = Number(prompt("Chi phí mới (đ):", item.cost) || item.cost);
+          item.servings = Number(prompt("Khẩu phần mới:", item.servings) || item.servings);
+          renderDiary(); persistAccountData();
+        }));
+
+        const mList = document.getElementById("menu-history-list");
+        mList.innerHTML = userData.savedMenus.length ? userData.savedMenus.map((m) => `
+          <div class="record-row">
+            <div><strong>${escapeHtml(m.label)}</strong> ${m.favorite ? "★ Yêu thích" : ""} • ${escapeHtml(m.time)}</div>
+            <div>${formatVnd(m.totalCost)} • ${m.totalKcal} kcal</div>
+          </div>
+        `).join("") : `<div class="muted-note">Chưa có lịch sử thực đơn.</div>`;
+      }
+
+      document.getElementById("diary-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const nameVal = document.getElementById("diary-dish-name").value.trim();
+        const matched = MOCK_DISHES.find((d) => d.name.toLowerCase() === nameVal.toLowerCase());
+        userData.diary.unshift({
+          id: "dl_" + Date.now(),
+          name: nameVal,
+          time: document.getElementById("diary-time").value,
+          servings: Number(document.getElementById("diary-servings").value || 1),
+          cost: Number(document.getElementById("diary-cost").value || 0),
+          kcal: Number(document.getElementById("diary-kcal").value || 0),
+          protein: matched?.protein ?? 20, carbs: matched?.carbs ?? 35, lipid: matched?.lipid ?? 12
+        });
+        e.target.reset();
+        renderDiary(); persistAccountData();
+      });
+
+      function renderCatalog() {
+        const q = (document.getElementById("cat-search")?.value || "").trim().toLowerCase();
+        const cat = document.getElementById("cat-category")?.value || "";
+        const maxP = Number(document.getElementById("cat-max-price")?.value || 0);
+        const maxK = Number(document.getElementById("cat-max-kcal")?.value || 0);
+        const spicy = document.getElementById("cat-spicy")?.value ?? "";
+
+        const filtered = MOCK_DISHES.filter((d) => {
+          if (q && !d.name.toLowerCase().includes(q) && !d.ingredients.some((i) => i.toLowerCase().includes(q))) return false;
+          if (cat && d.category !== cat) return false;
+          if (maxP && d.price > maxP) return false;
+          if (maxK && d.kcal > maxK) return false;
+          if (spicy !== "" && String(d.spicy) !== spicy) return false;
+          return true;
+        });
+
+        document.getElementById("catalog-grid").innerHTML = filtered.map((d) => `
+          <div class="dish-card">
+            <strong>${escapeHtml(d.name)}</strong>
+            <div>${escapeHtml(d.category)} • <strong>${formatVnd(d.price)}</strong> • ${d.kcal} kcal</div>
+            <div>P:${d.protein}g • C:${d.carbs}g • L:${d.lipid}g • Cay: ${d.spicy}</div>
+            <div class="muted-note">Vi chất: ${escapeHtml(d.micronutrients)}</div>
+            <div class="muted-note">Dị ứng: ${escapeHtml(d.allergens.join(", ") || "Không")}</div>
+            <div class="muted-note">Nguồn: ${escapeHtml(d.sourceNutri)} | ${escapeHtml(d.sourcePrice)}</div>
+          </div>
+        `).join("") || `<div class="muted-note">Không tìm thấy món phù hợp bộ lọc.</div>`;
+      }
+
+      ["cat-search", "cat-category", "cat-max-price", "cat-max-kcal", "cat-spicy"].forEach((id) => {
+        document.getElementById(id)?.addEventListener("input", renderCatalog);
+        document.getElementById(id)?.addEventListener("change", renderCatalog);
+      });
+
+      function fillProfileForm() {
+        const p = userData.profile;
+        document.getElementById("pf-age").value = p.age;
+        document.getElementById("pf-gender").value = p.gender;
+        document.getElementById("pf-weight").value = p.weight;
+        document.getElementById("pf-height").value = p.height;
+        document.getElementById("pf-activity").value = p.activity;
+        document.getElementById("pf-goal").value = p.goal;
+        document.getElementById("pf-kcal").value = p.targetKcal;
+        document.getElementById("pf-budget").value = p.dailyBudget;
+        document.getElementById("pf-allergies").value = p.allergies;
+        document.getElementById("pf-dislikes").value = p.dislikes;
+        document.getElementById("pf-taste-quick").value = p.tasteQuick;
+        document.getElementById("pf-spicy").value = p.spicy;
+        document.getElementById("pf-diet").value = p.diet;
+      }
+
+      document.getElementById("profile-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        userData.profile = {
+          ...userData.profile,
+          age: Number(document.getElementById("pf-age").value || 21),
+          gender: document.getElementById("pf-gender").value,
+          weight: Number(document.getElementById("pf-weight").value || 65),
+          height: Number(document.getElementById("pf-height").value || 170),
+          activity: document.getElementById("pf-activity").value,
+          goal: document.getElementById("pf-goal").value,
+          targetKcal: Number(document.getElementById("pf-kcal").value || 1800),
+          dailyBudget: Number(document.getElementById("pf-budget").value || 100000),
+          allergies: document.getElementById("pf-allergies").value,
+          dislikes: document.getElementById("pf-dislikes").value,
+          tasteQuick: document.getElementById("pf-taste-quick").value,
+          spicy: Number(document.getElementById("pf-spicy").value || 0),
+          diet: document.getElementById("pf-diet").value,
+        };
+        menuCtrl.syncInputsFromProfile?.(userData.profile);
+        const params = menuCtrl.getParams ? menuCtrl.getParams() : { priority: userData.profile.priority, budget: userData.profile.dailyBudget, targetKcal: userData.profile.targetKcal, craving: "" };
+        userData.currentMenu = buildMenuPlan(params);
+        menuCtrl.renderMenu?.(userData.currentMenu, userData.feedbackMap);
+        persistAccountData();
+        alert("Đã lưu hồ sơ cá nhân & tính lại thực đơn.");
+      });
+
+      document.getElementById("delete-account-btn")?.addEventListener("click", () => {
+        if (!confirm("Xóa tài khoản và toàn bộ dữ liệu cá nhân của tài khoản hiện tại?")) return;
+        localStorage.removeItem(`nutribudget_acc_${activeAccountKey}`);
+        const remaining = getSavedUsers().filter((u) => {
+          const k = u.gmail ? `gmail_${u.gmail.toLowerCase()}` : `user_${u.username.toLowerCase()}`;
+          return k !== activeAccountKey;
+        });
+        saveUsers(remaining);
+        document.getElementById("chat-screen")?.classList.add("hidden");
+        document.getElementById("login-screen")?.classList.remove("hidden");
+      });
+
+      function onAuthenticated(key, label) {
+        activeAccountKey = key;
+        userData = loadAccountData(key, label);
+        const badge = document.getElementById("user-badge");
+        if (badge) badge.textContent = label;
+        const hero = document.getElementById("hero-title-text");
+        if (hero) hero.textContent = `What would you like to know, ${label}?`;
+        document.getElementById("login-screen")?.classList.add("hidden");
+        document.getElementById("chat-screen")?.classList.remove("hidden");
+
+        menuCtrl.syncInputsFromProfile?.(userData.profile);
+        menuCtrl.refreshDatalist?.(MOCK_DISHES);
+        const params = menuCtrl.getParams ? menuCtrl.getParams() : { priority: userData.profile.priority, budget: userData.profile.dailyBudget, targetKcal: userData.profile.targetKcal, craving: "" };
+        if (!userData.currentMenu) userData.currentMenu = buildMenuPlan(params);
+        menuCtrl.showSituation?.(userData.currentMenu.specialMsg);
+        menuCtrl.renderMenu?.(userData.currentMenu, userData.feedbackMap);
+        menuCtrl.renderSessions?.(userData.sessions, userData.activeSessionId);
+        renderMessages();
+        renderCatalog();
+      }
+
+      if (typeof initAuthModule === "function") {
+        initAuthModule({
+          STORAGE_REMEMBER_KEY: REMEMBER_KEY,
+          getSavedUsers,
+          saveUsers,
+          makeInitials,
+          onAuthenticated,
+        });
+      }
+
+      document.addEventListener("click", (e) => {
+        if (e.target.closest("#guest-mode-btn") && document.getElementById("chat-screen")?.classList.contains("hidden")) {
+          onAuthenticated("guest_demo", "Khách trải nghiệm");
+        }
+      });
+    })();
+  </script>
+  <script>
+(function removeMockIntroMessage() {
+  const TARGET_TEXT = "Đã nạp data giả lập";
+
+  function scrubDom() {
+    document.querySelectorAll("p, div, span, li, blockquote").forEach((el) => {
+      if (
+        el.children.length === 0 &&
+        el.textContent &&
+        el.textContent.includes(TARGET_TEXT)
+      ) {
+        const bubble =
+          el.closest(
+            ".message, .msg, .chat-message, .chat-item, .bot-message, .assistant-message, .message-row, [class*='message'], [class*='bubble']"
+          ) || el;
+        bubble.remove();
+      }
+    });
+  }
+
+  function scrubStorage() {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key) continue;
+      const raw = localStorage.getItem(key);
+      if (!raw || !raw.includes(TARGET_TEXT)) continue;
+
+      try {
+        const parsed = JSON.parse(raw);
+        const cleaned = JSON.stringify(parsed, (_k, v) => {
+          if (Array.isArray(v)) {
+            return v.filter((item) => {
+              if (typeof item === "string") return !item.includes(TARGET_TEXT);
+              if (item && typeof item === "object") {
+                const txt = String(item.text || item.content || item.message || "");
+                return !txt.includes(TARGET_TEXT);
+              }
+              return true;
+            });
+          }
+          return v;
+        });
+        localStorage.setItem(key, cleaned);
+      } catch (_) {}
+    }
+  }
+
+  scrubStorage();
+  window.addEventListener("DOMContentLoaded", () => {
+    scrubDom();
+    const observer = new MutationObserver(scrubDom);
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
+</body>
+</html>
